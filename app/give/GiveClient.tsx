@@ -98,7 +98,7 @@ export function GiveMethods({
             Supporting the <em className="italic text-[#a78bfa]">Mission</em>
           </h2>
           <p className="text-white/50 text-base max-w-md mx-auto leading-relaxed">
-            Choose the method that works best for you. All contributions directly support church ministries, local community aid, and gospel outreach.
+            Choose the method that works best for you. All contributions directly support church ministries, local community aid, and outreach.
           </p>
         </div>
 
