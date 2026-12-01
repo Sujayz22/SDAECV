@@ -5,6 +5,7 @@ import SmoothScroll from '@/components/SmoothScroll';
 import VideosClient from './VideosClient';
 import { sanityFetch } from '@/lib/sanity/live';
 import { getServiceTimes } from '@/lib/sanity/timings';
+import { SERMON_PPT_PROJECTION } from '@/lib/sermonPpts';
 
 export const metadata: Metadata = {
   title: 'Videos — SDAECV | Seventh Day Adventist English Church, Vellore',
@@ -29,11 +30,22 @@ export default async function VideosPage() {
   const videos = (videosResult?.data as any[]) || [];
   const serviceTimes = await getServiceTimes();
 
+  // Fetch the most recent sermon PPT resource so the recorded page always stays in sync
+  const latestSermonPptResult = await sanityFetch({
+    query: `*[_type == "sermonPpt"] | order(sermonDate desc, _createdAt desc)[0]${SERMON_PPT_PROJECTION}`
+  });
+  const latestSermonPpt = (latestSermonPptResult?.data as any) || null;
+
   return (
     <SmoothScroll>
       <div className="relative z-10 bg-[#f8f4ef]">
         <Navbar dark={false} />
-        <VideosClient channelId={channelId} videos={videos} serviceTimes={serviceTimes} />
+        <VideosClient
+          channelId={channelId}
+          videos={videos}
+          serviceTimes={serviceTimes}
+          latestSermonPpt={latestSermonPpt}
+        />
       </div>
       <Footer />
     </SmoothScroll>

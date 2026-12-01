@@ -2,15 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Play, Tv, BookOpen, UserPlus } from 'lucide-react';
+import { Play, UserPlus, Presentation, Download, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { ServiceTimeSlot, getTimingsSummary } from '@/lib/timings';
+import { SanitySermonPpt, formatSermonDate } from '@/lib/sermonPpts';
 
 interface MessageSectionProps {
   channelId?: string;
   serviceTimes?: ServiceTimeSlot[];
+  latestSermonPpt?: SanitySermonPpt | null;
 }
 
-export default function MessageSection({ channelId = '', serviceTimes }: MessageSectionProps) {
+export default function MessageSection({ channelId = '', serviceTimes, latestSermonPpt }: MessageSectionProps) {
   const timings = getTimingsSummary(serviceTimes);
   const [liveInfo, setLiveInfo] = useState<{
     isLive: boolean;
@@ -160,6 +163,18 @@ export default function MessageSection({ channelId = '', serviceTimes }: Message
                 Watch Now
               </button>
 
+              {latestSermonPpt?.driveUrl && (
+                <a
+                  href={latestSermonPpt.driveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex h-13 items-center gap-2.5 rounded-full bg-[#e36520] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#e36520]/25 hover:bg-[#c9571a] hover:-translate-y-0.5 transition-all cursor-pointer font-body"
+                >
+                  <Download className="size-4" />
+                  Download Sermon Slides
+                </a>
+              )}
+
               <a
                 href={`https://www.youtube.com/channel/${channelId || 'UC4ZIopIZwN-f9kYzGYmPWbA'}`}
                 target="_blank"
@@ -170,6 +185,33 @@ export default function MessageSection({ channelId = '', serviceTimes }: Message
                 Subscribe on YouTube
               </a>
             </div>
+
+            {/* Latest Sermon Slides companion note (only shown when Google Drive link is available) */}
+            {latestSermonPpt?.driveUrl && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/80 border border-[#140d23]/8 px-4 py-3 text-xs font-body shadow-sm">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="size-8 rounded-xl bg-[#5b2d9c]/10 text-[#5b2d9c] flex items-center justify-center flex-shrink-0">
+                    <Presentation className="size-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#140d23] truncate">
+                      {latestSermonPpt.title}
+                    </p>
+                    <p className="text-[#7a6d8e] truncate">
+                      {latestSermonPpt.speaker}
+                      {latestSermonPpt.sermonDate ? ` · ${formatSermonDate(latestSermonPpt.sermonDate).full}` : ''}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/resources#sermon-slides"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#5b2d9c] hover:text-[#e36520] transition-colors flex-shrink-0"
+                >
+                  All Slides
+                  <ArrowRight className="size-3" />
+                </Link>
+              </div>
+            )}
 
             {/* Broadcast Schedule strip */}
             <div className="flex flex-wrap gap-x-8 gap-y-4 pt-6 border-t border-[#140d23]/8">

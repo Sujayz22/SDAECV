@@ -10,6 +10,7 @@ import FirstVisitSection from "@/components/FirstVisitSection";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import { sanityFetch } from "@/lib/sanity/live";
+import { SERMON_PPT_PROJECTION } from "@/lib/sermonPpts";
 
 export default async function Home() {
   // Fetch home page settings singleton
@@ -97,6 +98,12 @@ export default async function Home() {
   });
   const prayers = (prayersResult?.data as any[]) || [];
 
+  // Fetch the most recent sermon PPT slides from Sanity
+  const latestSermonPptResult = await sanityFetch({
+    query: `*[_type == "sermonPpt"] | order(sermonDate desc, _createdAt desc)[0]${SERMON_PPT_PROJECTION}`
+  });
+  const latestSermonPpt = (latestSermonPptResult?.data as any) || null;
+
   return (
     <SmoothScroll>
       <div className="relative z-10">
@@ -119,6 +126,7 @@ export default async function Home() {
         <MessageSection
           channelId={process.env.YOUTUBE_CHANNEL_ID || ''}
           serviceTimes={homeSettings?.serviceTimes}
+          latestSermonPpt={latestSermonPpt}
         />
         <AnnouncementsSection announcements={announcements} />
         <EventsSection events={events} />

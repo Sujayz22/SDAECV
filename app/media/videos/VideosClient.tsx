@@ -2,9 +2,11 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, Search, X, Calendar, Clock, Tv, Volume2, Sparkles } from 'lucide-react';
+import { Play, Search, X, Calendar, Clock, Tv, Volume2, Sparkles, Download, Presentation, BookOpen, User } from 'lucide-react';
 import { ServiceTimeSlot, getTimingsSummary } from '@/lib/timings';
+import { SanitySermonPpt, formatSermonDate } from '@/lib/sermonPpts';
 
 /* ── Types & Interfaces ─────────────────────────────────────────────────── */
 interface Video {
@@ -238,17 +240,30 @@ interface VideosClientProps {
   channelId: string;
   videos?: SanitySermonVideo[];
   serviceTimes?: ServiceTimeSlot[];
+  latestSermonPpt?: SanitySermonPpt | null;
 }
 
-export default function VideosClient({ channelId, videos: propVideos, serviceTimes }: VideosClientProps) {
+export default function VideosClient({
+  channelId,
+  videos: propVideos,
+  serviceTimes,
+  latestSermonPpt,
+}: VideosClientProps) {
   const timings = getTimingsSummary(serviceTimes);
   const [activeTab, setActiveTab] = useState<'all' | 'graceful-giants' | 'sing-wednesdays'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeVideo, setActiveVideo] = useState<Video | null>(null);
   const [isLiveActive, setIsLiveActive] = useState(false);
-  const [liveInfo, setLiveInfo] = useState<{ isLive: boolean; videoId: string | null }>({
+  const [liveInfo, setLiveInfo] = useState<{
+    isLive: boolean;
+    videoId: string | null;
+    title: string | null;
+    description: string | null;
+  }>({
     isLive: false,
     videoId: null,
+    title: null,
+    description: null,
   });
   const [liveLoading, setLiveLoading] = useState(true);
 
@@ -275,6 +290,8 @@ export default function VideosClient({ channelId, videos: propVideos, serviceTim
           setLiveInfo({
             isLive: !!data.isLive,
             videoId: data.videoId || null,
+            title: data.title || null,
+            description: data.description || null,
           });
         }
       } catch (e) {
@@ -382,15 +399,51 @@ export default function VideosClient({ channelId, videos: propVideos, serviceTim
                   className="text-3xl md:text-4xl text-white mb-4 leading-tight font-light"
                   style={{ fontFamily: 'var(--font-newsreader)' }}
                 >
-                  SDA English Church, Vellore <br />
+                  {liveInfo.title
+                    ? liveInfo.title.split(' | ')[0].split(' - ')[0]
+                    : latestSermonPpt?.title || 'SDA English Church, Vellore'}
+                  <br />
                   <em className="italic text-[#f5d78e] font-normal">
-                    {liveInfo.isLive ? 'Worship Service' : 'Recorded Service'}
+                    {liveInfo.isLive ? 'Live Worship Service' : 'Latest Recorded Service'}
                   </em>
                 </h2>
 
                 <p className="text-white/60 text-sm leading-relaxed mb-6 max-w-xl">
-                  Join us online every {timings.ay.day} evening at {timings.ay.timeOnly} for AY Service, and Saturday (Sabbath) morning starting at {timings.sabbathSchool.timeOnly} for Sabbath School and {timings.divineService.timeOnly} for Divine Worship, special praise reports, and community announcements. Tune in live or replay our latest broadcast.
+                  {liveInfo.description
+                    ? liveInfo.description.length > 180
+                      ? `${liveInfo.description.substring(0, 180)}...`
+                      : liveInfo.description
+                    : `Join us online every ${timings.ay.day} evening at ${timings.ay.timeOnly} for AY Service, and Saturday (Sabbath) morning starting at ${timings.sabbathSchool.timeOnly} for Sabbath School and ${timings.divineService.timeOnly} for Divine Worship, special praise reports, and community announcements. Tune in live or replay our latest broadcast.`}
                 </p>
+
+                {/* Latest Sermon PPT & Resource Companion Card */}
+                {latestSermonPpt && (
+                  <div className="mb-6 rounded-2xl bg-white/[0.06] border border-white/10 p-4 backdrop-blur-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#f5d78e] mb-1">
+                          Latest Sermon Resource
+                        </p>
+                        <p className="text-sm font-bold text-white leading-snug">
+                          {latestSermonPpt.title}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs text-white/60">
+                          <span className="inline-flex items-center gap-1">
+                            <User className="size-3 text-[#e36520]" />
+                            {latestSermonPpt.speaker}
+                          </span>
+                          {latestSermonPpt.sermonDate && (
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="size-3 text-[#e36520]" />
+                              {formatSermonDate(latestSermonPpt.sermonDate).full}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <Presentation className="size-5 text-[#f5d78e] flex-shrink-0 mt-0.5" />
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-4 text-xs text-white/50 mb-8 border-b border-white/10 pb-6">
                   <div className="flex items-center gap-1.5 bg-white/5 px-3.5 py-2 rounded-full border border-white/5">
@@ -401,6 +454,26 @@ export default function VideosClient({ channelId, videos: propVideos, serviceTim
               </div>
 
               <div className="flex flex-wrap gap-3">
+                {latestSermonPpt?.driveUrl && (
+                  <a
+                    href={latestSermonPpt.driveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border border-[#5b2d9c] text-white font-bold py-3.5 px-7 rounded-full text-sm transition-all duration-300 flex items-center justify-center gap-2 w-full sm:w-auto bg-[#5b2d9c] hover:bg-[#4b2088] hover:shadow-lg hover:shadow-[#5b2d9c]/30 text-center cursor-pointer"
+                  >
+                    <Download className="size-4" />
+                    Download Sermon Slides
+                  </a>
+                )}
+
+                <Link
+                  href="/resources#sermon-slides"
+                  className="border border-white/20 text-white font-bold py-3.5 px-7 rounded-full text-sm transition-all duration-300 flex items-center justify-center gap-2 w-full sm:w-auto bg-white/5 hover:bg-white/10 hover:border-white/35 text-center cursor-pointer"
+                >
+                  <BookOpen className="size-4" />
+                  Sermon Resources
+                </Link>
+
                 <a
                   href={`https://www.youtube.com/channel/${channelId || 'UC4ZIopIZwN-f9kYzGYmPWbA'}`}
                   target="_blank"
