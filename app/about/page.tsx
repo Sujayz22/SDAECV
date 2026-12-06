@@ -100,15 +100,19 @@ export default async function AboutPage() {
   });
   const aboutSettings = (aboutSettingsResult?.data as any) || null;
 
-  // Fetch Leadership Staff (authors)
-  const leadersResult = await sanityFetch({
-    query: `*[_type == "author"] | order(name asc){
-      name,
-      role,
-      "bio": bio[0].children[0].text,
-      "image": image.asset->url
-    }`
-  });
+  const showLeadershipSection = false;
+
+  // Fetch Leadership Staff (authors) only when section is enabled
+  const leadersResult = showLeadershipSection
+    ? await sanityFetch({
+        query: `*[_type == "author"] | order(name asc){
+          name,
+          role,
+          "bio": bio[0].children[0].text,
+          "image": image.asset->url
+        }`
+      })
+    : null;
   const leaders = Array.isArray(leadersResult?.data) && leadersResult.data.length > 0
     ? (leadersResult.data as any[])
     : FALLBACK_LEADERS;
@@ -285,9 +289,9 @@ export default async function AboutPage() {
         <CommitmentsSection />
 
         {/* ═══════════════════════════════════════════════════
-            6. LEADERSHIP — tilt cards, dark dots bg
+            6. LEADERSHIP — tilt cards, dark dots bg (Disabled)
         ════════════════════════════════════════════════════ */}
-        <LeadershipSection leaders={leaders} />
+        {showLeadershipSection && <LeadershipSection leaders={leaders} />}
 
         {/* ═══════════════════════════════════════════════════
             7. HISTORY BRIDGE — cinematic dark section
