@@ -6,6 +6,8 @@ import VisitClient from './VisitClient';
 import { sanityFetch } from '@/lib/sanity/live';
 import { getServiceTimes } from '@/lib/sanity/timings';
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: 'Plan Your Visit — SDAECV | Seventh-day Adventist English Church, Vellore',
   description:

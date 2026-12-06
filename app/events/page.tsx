@@ -6,6 +6,8 @@ import EventsClient from './EventsClient';
 import { sanityFetch } from '@/lib/sanity/live';
 import { getServiceTimes } from '@/lib/sanity/timings';
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: 'Events & Calendar — SDAECV | Seventh Day Adventist English Church, Vellore',
   description:

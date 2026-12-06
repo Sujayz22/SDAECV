@@ -12,6 +12,8 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { sanityFetch } from "@/lib/sanity/live";
 import { SERMON_PPT_PROJECTION } from "@/lib/sermonPpts";
 
+export const revalidate = 60;
+
 export default async function Home() {
   // Fetch home page settings singleton
   const homeSettingsResult = await sanityFetch({

@@ -6,6 +6,8 @@ import ResourcesClient from './ResourcesClient';
 import { sanityFetch } from '@/lib/sanity/live';
 import { SERMON_PPT_PROJECTION } from '@/lib/sermonPpts';
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: 'Resources — SDAECV | Spiritual Growth & Bible Study Tools',
   description:

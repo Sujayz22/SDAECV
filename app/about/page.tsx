@@ -12,6 +12,8 @@ import {
 } from './AboutClient';
 import { sanityFetch } from "@/lib/sanity/live";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: 'About Us — SDAECV | Seventh Day Adventist English Church, Vellore',
   description:

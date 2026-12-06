@@ -7,6 +7,8 @@ import { sanityFetch } from '@/lib/sanity/live';
 import { getServiceTimes } from '@/lib/sanity/timings';
 import { SERMON_PPT_PROJECTION } from '@/lib/sermonPpts';
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: 'Videos — SDAECV | Seventh Day Adventist English Church, Vellore',
   description:

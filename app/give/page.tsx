@@ -6,6 +6,8 @@ import SmoothScroll from '@/components/SmoothScroll';
 import { GiveMethods, StewardshipSection } from './GiveClient';
 import { sanityFetch } from '@/lib/sanity/live';
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: 'Give — SDAECV | Seventh Day Adventist English Church, Vellore',
   description:
